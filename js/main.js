@@ -4,6 +4,15 @@ const CONFIG = {
   formSubmitId: ''
 };
 
+// 화면에 영향을 주는 상태를 한곳에서 관리합니다.
+const STATE = {
+  theme: 'light',
+  menuOpen: false,
+  scrollY: 0,
+  projects: { items: [], requestId: 0, language: 'all', status: 'idle' },
+  contact: { status: 'idle' }
+};
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
 const readStorage = (key) => {
@@ -15,6 +24,7 @@ const writeStorage = (key, value) => {
 
 const themeButton = $('.theme-toggle');
 const applyTheme = (theme) => {
+  STATE.theme = theme;
   document.documentElement.dataset.theme = theme;
   const dark = theme === 'dark';
   themeButton.querySelector('span').textContent = dark ? '☀' : '☾';
@@ -25,7 +35,7 @@ const savedTheme = readStorage('haeboso-theme');
 applyTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme :
   (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 themeButton.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const theme = STATE.theme === 'dark' ? 'light' : 'dark';
   applyTheme(theme);
   writeStorage('haeboso-theme', theme);
 });
@@ -33,29 +43,38 @@ themeButton.addEventListener('click', () => {
 const menuButton = $('.menu-toggle');
 const navLinks = $('#nav-links');
 const closeMenu = () => {
+  STATE.menuOpen = false;
   navLinks.classList.remove('active');
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', '메뉴 열기');
 };
 menuButton.addEventListener('click', () => {
-  const open = navLinks.classList.toggle('active');
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  STATE.menuOpen = !STATE.menuOpen;
+  navLinks.classList.toggle('active', STATE.menuOpen);
+  menuButton.setAttribute('aria-expanded', String(STATE.menuOpen));
+  menuButton.setAttribute('aria-label', STATE.menuOpen ? '메뉴 닫기' : '메뉴 열기');
 });
 navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && navLinks.classList.contains('active')) {
+  if (event.key === 'Escape' && STATE.menuOpen) {
     closeMenu();
     menuButton.focus();
   }
+});
+document.addEventListener('click', (event) => {
+  if (STATE.menuOpen && !$('.nav-actions').contains(event.target)) closeMenu();
+});
+$('.nav-actions').addEventListener('focusout', (event) => {
+  if (STATE.menuOpen && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
 });
 window.matchMedia('(min-width: 768px)').addEventListener('change', closeMenu);
 
 const header = $('.site-header');
 const backToTop = $('.back-to-top');
 const updateScroll = () => {
-  header.classList.toggle('scrolled', window.scrollY >= 60);
-  backToTop.hidden = window.scrollY < 300;
+  STATE.scrollY = window.scrollY;
+  header.classList.toggle('scrolled', STATE.scrollY >= 60);
+  backToTop.hidden = STATE.scrollY < 300;
 };
 window.addEventListener('scroll', updateScroll, { passive: true });
 updateScroll();
@@ -93,16 +112,14 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 const githubForm = $('#github-form');
 const usernameInput = $('#github-user');
 const projectGrid = $('#project-grid');
-let repositories = [];
-let requestNumber = 0;
-let selectedLanguage = 'all';
 const filters = $('#project-filters');
 const footerGithub = $('#footer-github');
 const updateGithubLink = (username) => {
   footerGithub.href = `https://github.com/${encodeURIComponent(username)}`;
   footerGithub.hidden = false;
 };
-const showProjectState = (message, retry = false) => {
+const showProjectState = (message, retry = false, phase = 'empty') => {
+  STATE.projects.status = phase;
   projectGrid.replaceChildren();
   const state = document.createElement('div');
   state.className = 'project-state';
@@ -127,6 +144,7 @@ const renderRepositories = (items) => {
     showProjectState('표시할 프로젝트가 없습니다.');
     return;
   }
+  STATE.projects.status = 'success';
   projectGrid.innerHTML = items.map(({ name, description, language, stargazers_count, owner }) => {
     const url = `https://github.com/${encodeURIComponent(owner.login)}/${encodeURIComponent(name)}`;
     return `<article class="repo-card"><h3><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)} ↗</a></h3><p>${escapeHtml(description || '설명이 없는 저장소입니다.')}</p><small>${escapeHtml(language || '언어 미지정')} · ★ ${Number(stargazers_count) || 0}</small></article>`;
@@ -134,17 +152,17 @@ const renderRepositories = (items) => {
 };
 const languageOf = (repository) => repository.language || '언어 미지정';
 const renderFiltered = () => {
-  const visible = selectedLanguage === 'all' ? repositories :
-    repositories.filter((repository) => languageOf(repository) === selectedLanguage);
+  const visible = STATE.projects.language === 'all' ? STATE.projects.items :
+    STATE.projects.items.filter((repository) => languageOf(repository) === STATE.projects.language);
   renderRepositories(visible);
   filters.querySelectorAll('button').forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.dataset.language === selectedLanguage));
+    button.setAttribute('aria-pressed', String(button.dataset.language === STATE.projects.language));
   });
 };
 const buildFilters = () => {
   filters.replaceChildren();
-  const languages = [...new Set(repositories.map(languageOf))].sort((a, b) => a.localeCompare(b));
-  selectedLanguage = 'all';
+  const languages = [...new Set(STATE.projects.items.map(languageOf))].sort((a, b) => a.localeCompare(b));
+  STATE.projects.language = 'all';
   ['all', ...languages].forEach((language) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -152,39 +170,42 @@ const buildFilters = () => {
     button.dataset.language = language;
     button.textContent = language === 'all' ? '모든 언어' : language;
     button.setAttribute('aria-pressed', String(language === 'all'));
-    button.addEventListener('click', () => {
-      selectedLanguage = language;
-      renderFiltered();
-    });
     filters.append(button);
   });
-  filters.hidden = !repositories.length;
+  filters.hidden = !STATE.projects.items.length;
 };
+// 동적으로 만들어지는 필터 버튼의 클릭을 부모에서 한 번만 처리합니다.
+filters.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-language]');
+  if (!button || !filters.contains(button)) return;
+  STATE.projects.language = button.dataset.language;
+  renderFiltered();
+});
 const loadRepositories = async (username) => {
-  const currentRequest = ++requestNumber;
+  const currentRequest = ++STATE.projects.requestId;
   filters.hidden = true;
   if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) {
     projectGrid.setAttribute('aria-busy', 'false');
-    showProjectState('올바른 GitHub 아이디를 입력해 주세요.');
+    showProjectState('올바른 GitHub 아이디를 입력해 주세요.', false, 'error');
     return;
   }
   projectGrid.setAttribute('aria-busy', 'true');
-  showProjectState('프로젝트를 불러오는 중입니다…');
+  showProjectState('프로젝트를 불러오는 중입니다…', false, 'loading');
   try {
     const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=12`);
     if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data)) throw new Error('Unexpected response');
-    if (currentRequest !== requestNumber) return;
-    repositories = data.filter(({ fork }) => !fork);
+    if (currentRequest !== STATE.projects.requestId) return;
+    STATE.projects.items = data.filter(({ fork }) => !fork);
     buildFilters();
     renderFiltered();
     updateGithubLink(username);
     writeStorage('haeboso-github-user', username);
   } catch {
-    if (currentRequest === requestNumber) showProjectState('프로젝트를 불러올 수 없습니다. 아이디와 네트워크를 확인해 주세요.', true);
+    if (currentRequest === STATE.projects.requestId) showProjectState('프로젝트를 불러올 수 없습니다. 아이디와 네트워크를 확인해 주세요.', true, 'error');
   } finally {
-    if (currentRequest === requestNumber) projectGrid.setAttribute('aria-busy', 'false');
+    if (currentRequest === STATE.projects.requestId) projectGrid.setAttribute('aria-busy', 'false');
   }
 };
 githubForm.addEventListener('submit', (event) => {
@@ -197,6 +218,10 @@ if (usernameInput.value) loadRepositories(usernameInput.value);
 const contactForm = $('#contact-form');
 const fields = ['name', 'email', 'message'].map((id) => $(`#${id}`));
 const status = $('#form-status');
+const setContactStatus = (phase, message) => {
+  STATE.contact.status = phase;
+  status.textContent = message;
+};
 const validateField = (field) => {
   const value = field.value.trim();
   let message = '';
@@ -207,29 +232,27 @@ const validateField = (field) => {
   return !message;
 };
 fields.forEach((field) => field.addEventListener('input', () => {
-  status.textContent = '';
+  if (STATE.contact.status !== 'sending') setContactStatus('idle', '');
   if (field.hasAttribute('aria-invalid')) validateField(field);
 }));
-let sending = false;
 contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (sending) return;
+  if (STATE.contact.status === 'sending') return;
   const results = fields.map(validateField);
   const invalidIndex = results.indexOf(false);
   if (invalidIndex !== -1) {
-    status.textContent = '표시된 항목을 확인해 주세요.';
+    setContactStatus('invalid', '표시된 항목을 확인해 주세요.');
     fields[invalidIndex].focus();
     return;
   }
   const [name, email, message] = fields.map((field) => field.value.trim());
   if (!CONFIG.formSubmitId) {
-    status.textContent = '문의 전송 설정을 준비하고 있습니다.';
+    setContactStatus('unconfigured', '문의 전송 설정을 준비하고 있습니다.');
     return;
   }
   const submit = contactForm.querySelector('button[type="submit"]');
-  sending = true;
   submit.disabled = true;
-  status.textContent = '문의를 보내고 있어요…';
+  setContactStatus('sending', '문의를 보내고 있어요…');
   try {
     const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.formSubmitId)}`, {
       method: 'POST',
@@ -240,11 +263,10 @@ contactForm.addEventListener('submit', async (event) => {
     if (!response.ok || ![true, 'true'].includes(result.success)) throw new Error('Submission failed');
     contactForm.reset();
     fields.forEach((field) => field.removeAttribute('aria-invalid'));
-    status.textContent = '문의가 접수되었습니다. 감사합니다.';
+    setContactStatus('success', '문의가 접수되었습니다. 감사합니다.');
   } catch {
-    status.textContent = '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    setContactStatus('error', '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   } finally {
-    sending = false;
     submit.disabled = false;
   }
 });
