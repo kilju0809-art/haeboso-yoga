@@ -1,7 +1,7 @@
-// 배포 전에 본인의 GitHub 아이디와 문의 이메일을 입력하세요.
+// 공개 사이트에는 이메일 대신 FormSubmit의 인증된 임의 문자열을 사용하세요.
 const CONFIG = {
-  githubUsername: '',
-  contactEmail: ''
+  githubUsername: 'kilju0809-art',
+  formSubmitId: ''
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -75,21 +75,33 @@ if ('IntersectionObserver' in window) {
 }
 $('#year').textContent = new Date().getFullYear();
 
+const typingText = $('.typing-text');
+const fullTitle = typingText.textContent;
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const characters = Array.from(fullTitle);
+  let position = 0;
+  typingText.textContent = '';
+  typingText.classList.add('is-typing');
+  const typeNext = () => {
+    typingText.textContent = characters.slice(0, ++position).join('');
+    if (position < characters.length) window.setTimeout(typeNext, 95);
+    else typingText.classList.remove('is-typing');
+  };
+  window.setTimeout(typeNext, 200);
+}
+
 const githubForm = $('#github-form');
 const usernameInput = $('#github-user');
 const projectGrid = $('#project-grid');
 let repositories = [];
 let requestNumber = 0;
+let selectedLanguage = 'all';
+const filters = $('#project-filters');
 const footerGithub = $('#footer-github');
 const updateGithubLink = (username) => {
   footerGithub.href = `https://github.com/${encodeURIComponent(username)}`;
   footerGithub.hidden = false;
 };
-if (CONFIG.contactEmail) {
-  const footerEmail = $('#footer-email');
-  footerEmail.href = `mailto:${CONFIG.contactEmail}`;
-  footerEmail.hidden = false;
-}
 const showProjectState = (message, retry = false) => {
   projectGrid.replaceChildren();
   const state = document.createElement('div');
@@ -120,8 +132,37 @@ const renderRepositories = (items) => {
     return `<article class="repo-card"><h3><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)} ↗</a></h3><p>${escapeHtml(description || '설명이 없는 저장소입니다.')}</p><small>${escapeHtml(language || '언어 미지정')} · ★ ${Number(stargazers_count) || 0}</small></article>`;
   }).join('');
 };
+const languageOf = (repository) => repository.language || '언어 미지정';
+const renderFiltered = () => {
+  const visible = selectedLanguage === 'all' ? repositories :
+    repositories.filter((repository) => languageOf(repository) === selectedLanguage);
+  renderRepositories(visible);
+  filters.querySelectorAll('button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === selectedLanguage));
+  });
+};
+const buildFilters = () => {
+  filters.replaceChildren();
+  const languages = [...new Set(repositories.map(languageOf))].sort((a, b) => a.localeCompare(b));
+  selectedLanguage = 'all';
+  ['all', ...languages].forEach((language) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-button';
+    button.dataset.language = language;
+    button.textContent = language === 'all' ? '모든 언어' : language;
+    button.setAttribute('aria-pressed', String(language === 'all'));
+    button.addEventListener('click', () => {
+      selectedLanguage = language;
+      renderFiltered();
+    });
+    filters.append(button);
+  });
+  filters.hidden = !repositories.length;
+};
 const loadRepositories = async (username) => {
   const currentRequest = ++requestNumber;
+  filters.hidden = true;
   if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) {
     projectGrid.setAttribute('aria-busy', 'false');
     showProjectState('올바른 GitHub 아이디를 입력해 주세요.');
@@ -136,7 +177,8 @@ const loadRepositories = async (username) => {
     if (!Array.isArray(data)) throw new Error('Unexpected response');
     if (currentRequest !== requestNumber) return;
     repositories = data.filter(({ fork }) => !fork);
-    renderRepositories(repositories);
+    buildFilters();
+    renderFiltered();
     updateGithubLink(username);
     writeStorage('haeboso-github-user', username);
   } catch {
@@ -168,8 +210,10 @@ fields.forEach((field) => field.addEventListener('input', () => {
   status.textContent = '';
   if (field.hasAttribute('aria-invalid')) validateField(field);
 }));
-contactForm.addEventListener('submit', (event) => {
+let sending = false;
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (sending) return;
   const results = fields.map(validateField);
   const invalidIndex = results.indexOf(false);
   if (invalidIndex !== -1) {
@@ -178,12 +222,29 @@ contactForm.addEventListener('submit', (event) => {
     return;
   }
   const [name, email, message] = fields.map((field) => field.value.trim());
-  const body = `이름: ${name}\n이메일: ${email}\n\n${message}`;
-  if (CONFIG.contactEmail) {
-    const subject = encodeURIComponent(`[해보소 문의] ${name}`);
-    status.textContent = '이메일 앱에서 내용을 확인한 후 전송해 주세요.';
-    window.location.href = `mailto:${CONFIG.contactEmail}?subject=${subject}&body=${encodeURIComponent(body)}`;
-  } else {
-    status.textContent = '문의 내용이 준비되었습니다. 현재 수신 이메일이 설정되지 않아 전송되지 않았습니다.';
+  if (!CONFIG.formSubmitId) {
+    status.textContent = '문의 전송 설정을 준비하고 있습니다.';
+    return;
+  }
+  const submit = contactForm.querySelector('button[type="submit"]');
+  sending = true;
+  submit.disabled = true;
+  status.textContent = '문의를 보내고 있어요…';
+  try {
+    const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.formSubmitId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name, email, message, _subject: '[해보소 문의]' })
+    });
+    const result = await response.json();
+    if (!response.ok || ![true, 'true'].includes(result.success)) throw new Error('Submission failed');
+    contactForm.reset();
+    fields.forEach((field) => field.removeAttribute('aria-invalid'));
+    status.textContent = '문의가 접수되었습니다. 감사합니다.';
+  } catch {
+    status.textContent = '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  } finally {
+    sending = false;
+    submit.disabled = false;
   }
 });

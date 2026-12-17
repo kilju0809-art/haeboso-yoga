@@ -31,7 +31,7 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow"><span class="sun-dot"></span> NATURE · YOGA · DAILY LIFE</p>
-          <h1 id="hero-title">요가를 좋아하는<br><span>해보소입니다.</span></h1>
+          <h1 id="hero-title" aria-label="요가를 좋아하는 해보소입니다.">요가를 좋아하는<br><span class="typing-text" aria-hidden="true">해보소입니다.</span></h1>
           <p class="hero-description">자연을 바라보고 가볍게 몸을 움직이며<br class="desktop-break"> 일상에서 나만의 쉬는 시간을 찾아갑니다.</p>
           <div class="hero-buttons"><a class="button primary" href="#about">해보소 소개 <span aria-hidden="true">↗</span></a><a class="button secondary" href="#skills">요가 이야기 <span aria-hidden="true">↓</span></a></div>
         </div>
@@ -66,6 +66,7 @@
       <div class="wrap"><div class="section-heading"><div class="section-label"><span>03</span> PROJECTS</div><div><p class="eyebrow">GITHUB REPOSITORIES</p><h2 id="projects-title">만들고 있는 <em>것들</em></h2></div></div>
         <p class="section-description">해보소의 웹 작업을 GitHub 저장소에서 살펴보세요.</p>
         <form class="github-form" id="github-form"><label for="github-user">GitHub 아이디</label><div class="github-input"><input id="github-user" name="username" placeholder="예: octocat" autocomplete="off" required><button class="button primary" type="submit">불러오기</button></div></form>
+        <div class="project-filters" id="project-filters" role="group" aria-label="프로그래밍 언어별 필터" hidden></div>
         <div class="project-grid" id="project-grid" aria-live="polite" aria-busy="false"><p class="project-state">GitHub 아이디를 입력하면 저장소가 표시됩니다.</p></div>
       </div>
     </section>
@@ -75,12 +76,13 @@
           <div class="field"><label for="name">이름</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-error"><small id="name-error" class="field-error"></small></div>
           <div class="field"><label for="email">이메일</label><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error"><small id="email-error" class="field-error"></small></div>
           <div class="field"><label for="message">메시지</label><textarea id="message" name="message" rows="4" required aria-describedby="message-error"></textarea><small id="message-error" class="field-error"></small></div>
-          <button class="button primary" type="submit">문의 내용 준비 <span aria-hidden="true">↗</span></button><p class="form-status" id="form-status" role="status"></p>
+          <p class="form-notice">입력한 이름, 이메일, 메시지는 FormSubmit을 통해 전달됩니다.</p>
+          <button class="button primary" type="submit">문의 보내기 <span aria-hidden="true">↗</span></button><p class="form-status" id="form-status" role="status"></p>
         </form>
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="#top">해보소</a><span>© <span id="year">2026</span> HAEBOSO YOGA</span><div class="footer-links"><a id="footer-github" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a><a id="footer-email" hidden>Email ↗</a><a href="#top">맨 위로 ↑</a></div></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="#top">해보소</a><span>© <span id="year">2026</span> HAEBOSO YOGA</span><div class="footer-links"><a id="footer-github" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a><a href="#top">맨 위로 ↑</a></div></div></footer>
   <button class="back-to-top" type="button" aria-label="맨 위로 이동" hidden>↑</button>
 </body>
 </html>
