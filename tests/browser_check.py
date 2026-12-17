@@ -1,0 +1,81 @@
+"""선택 실행용 브라우저 점검. playwright 설치 및 Chrome이 필요합니다."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import json
+import os
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SCREENSHOTS = ROOT / 'screenshots'
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def main():
+    SCREENSHOTS.mkdir(exist_ok=True)
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(ROOT)))
+    Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}/'
+    chrome = os.environ.get('CHROME_PATH', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=chrome, headless=True)
+            page = browser.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='light')
+            errors = []
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(url, wait_until='networkidle')
+            page.screenshot(path=str(SCREENSHOTS / 'desktop.png'), full_page=True, animations='disabled')
+            page.screenshot(path=str(SCREENSHOTS / 'hero-preview.png'), animations='disabled')
+            page.locator('.theme-toggle').click()
+            assert page.locator('html').get_attribute('data-theme') == 'dark'
+            page.reload()
+            assert page.locator('html').get_attribute('data-theme') == 'dark'
+            page.screenshot(path=str(SCREENSHOTS / 'dark.png'), full_page=True, animations='disabled')
+            page.locator('.theme-toggle').click()
+            page.locator('#contact-form button').click()
+            assert page.locator('#name').get_attribute('aria-invalid') == 'true'
+            page.locator('#name').fill('테스트')
+            page.locator('#email').fill('test@example.com')
+            page.locator('#message').fill('안녕하세요.')
+            page.locator('#contact-form button').click()
+            assert '전송되지 않았습니다' in page.locator('#form-status').inner_text()
+            sample = [{'name': 'yoga-notes', 'description': 'Practice notes', 'language': 'HTML',
+                       'stargazers_count': 2, 'owner': {'login': 'test-user'}, 'fork': False}]
+            page.route('https://api.github.com/**', lambda route: route.fulfill(
+                status=200, content_type='application/json', body=json.dumps(sample)))
+            page.locator('#github-user').fill('test-user')
+            page.locator('#github-form button').click()
+            page.locator('.repo-card').wait_for()
+            assert 'yoga-notes' in page.locator('.repo-card').inner_text()
+            page.unroute('https://api.github.com/**')
+            page.route('https://api.github.com/**', lambda route: route.fulfill(status=403, body='{}'))
+            page.locator('#github-form button').click()
+            page.get_by_text('다시 시도').wait_for()
+            page.unroute('https://api.github.com/**')
+            page.route('https://api.github.com/**', lambda route: route.fulfill(
+                status=200, content_type='application/json', body='[]'))
+            page.get_by_text('다시 시도').click()
+            page.get_by_text('표시할 프로젝트가 없습니다.').wait_for()
+            assert not errors, errors
+            mobile = browser.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light', is_mobile=True, has_touch=True)
+            mobile.goto(url, wait_until='networkidle')
+            mobile.screenshot(path=str(SCREENSHOTS / 'mobile.png'), full_page=True, animations='disabled')
+            mobile.locator('.menu-toggle').click()
+            assert mobile.locator('#nav-links').is_visible()
+            mobile.locator('#nav-links a').first.click()
+            assert not mobile.locator('#nav-links').is_visible()
+            assert mobile.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            browser.close()
+            print('브라우저 점검 통과: 테마, 메뉴, 폼, GitHub 성공/오류/빈 상태')
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == '__main__':
+    main()
