@@ -78,8 +78,8 @@ h2 em { font-style: normal; }
 .secondary { border-color: var(--line); color: var(--ink); }
 .secondary:hover { background: var(--wash); }
 .hero-figure { min-width: 0; }
-.landscape-frame { overflow: hidden; border-radius: 48% 48% 18px 18px / 43% 43% 18px 18px; background: #d8dfc5; border: 1px solid #a8b399; }
-.landscape-frame img { width: 100%; aspect-ratio: 600 / 560; height: auto; object-fit: cover; }
+.landscape-frame { overflow: hidden; border-radius: 18px; background: #f2d8cf; border: 1px solid var(--line); }
+.landscape-frame img { width: 100%; height: auto; }
 .hero-figure figcaption { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 10px; }
 .hero-figure figcaption span:last-child { font-family: var(--sans); letter-spacing: 0; }
 .breath-strip { background: #315842; color: #f5f1df; }
