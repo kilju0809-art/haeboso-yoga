@@ -65,7 +65,7 @@ p, h1, h2, h3, figure { margin: 0; }
 .eyebrow { color: var(--accent); display: flex; align-items: center; gap: 9px; }
 .sun-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px #dca45f25; margin: 0 4px; }
 h1, h2, .about-note p, .breath-inner p { font-family: var(--serif); font-weight: 500; letter-spacing: -.065em; }
-h1 { font-size: clamp(44px, 9vw, 84px); line-height: 1.13; margin: 22px 0; }
+h1 { font-size: clamp(38px, 5.1vw, 72px); line-height: 1.2; margin: 22px 0; }
 h1 span, h2 em { color: var(--accent); }
 h2 em { font-style: normal; }
 .hero-description { font-size: clamp(15px, 1.5vw, 19px); line-height: 1.85; color: var(--muted); }
@@ -79,7 +79,7 @@ h2 em { font-style: normal; }
 .secondary:hover { background: var(--wash); }
 .hero-figure { min-width: 0; }
 .landscape-frame { overflow: hidden; border-radius: 48% 48% 18px 18px / 43% 43% 18px 18px; background: #d8dfc5; border: 1px solid #a8b399; }
-.landscape-frame img { width: 100%; height: auto; }
+.landscape-frame img { width: 100%; aspect-ratio: 600 / 560; height: auto; object-fit: cover; }
 .hero-figure figcaption { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 10px; }
 .hero-figure figcaption span:last-child { font-family: var(--sans); letter-spacing: 0; }
 .breath-strip { background: #315842; color: #f5f1df; }

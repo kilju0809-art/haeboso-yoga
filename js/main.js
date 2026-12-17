@@ -180,7 +180,7 @@ contactForm.addEventListener('submit', (event) => {
   const [name, email, message] = fields.map((field) => field.value.trim());
   const body = `이름: ${name}\n이메일: ${email}\n\n${message}`;
   if (CONFIG.contactEmail) {
-    const subject = encodeURIComponent(`[해보소요가 문의] ${name}`);
+    const subject = encodeURIComponent(`[해보소 문의] ${name}`);
     status.textContent = '이메일 앱에서 내용을 확인한 후 전송해 주세요.';
     window.location.href = `mailto:${CONFIG.contactEmail}?subject=${subject}&body=${encodeURIComponent(body)}`;
   } else {

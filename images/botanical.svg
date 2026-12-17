@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-labelledby="title">
+  <title id="title">햇살 아래의 초록 잎</title>
+  <path fill="#dce4d0" d="M0 0h200v150H0z"/>
+  <circle cx="140" cy="39" r="26" fill="#e8bd7b"/>
+  <g fill="none" stroke="#486d50" stroke-width="2.2" stroke-linecap="round"><path d="M44 158Q79 104 131 30M70 121Q53 92 46 65m40 37q28-9 57-29"/></g>
+  <g fill="#648361"><path d="M60 131Q26 120 22 94q29 6 38 37Zm12-19Q40 92 43 71q26 10 29 41Zm15-22Q59 72 65 48q22 13 22 42Zm17-25Q82 44 91 25q20 15 13 40Zm15-22q-6-23 12-37 6 20-12 37Z"/></g>
+  <g fill="#78946c"><path d="M63 128q25-31 53-28-14 25-53 28Zm15-23q28-27 53-21-15 21-53 21Zm18-25q23-26 48-22-13 19-48 22Zm17-24q19-23 42-20-13 17-42 20ZM50 87Q26 80 22 58q22 5 28 29Z"/></g>
+</svg>

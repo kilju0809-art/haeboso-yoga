@@ -1,6 +1,6 @@
-# 해보소요가
+# 요가를 좋아하는 해보소입니다.
 
-자연과 함께 숨 쉬는 해보소요가를 소개하는 반응형 웹페이지입니다. 순수 HTML, CSS, JavaScript로 만들었으며 실행에 외부 라이브러리가 필요하지 않습니다.
+요가를 좋아하는 해보소를 소개하는 반응형 웹페이지입니다. 자연 풍경 이미지와 함께 일상 속 요가 이야기를 담았습니다. 순수 HTML, CSS, JavaScript로 만들었으며 실행에 외부 라이브러리가 필요하지 않습니다.
 
 ## 실행
 
@@ -13,7 +13,7 @@ haeboso-yoga/
 ├── index.html
 ├── css/style.css
 ├── js/main.js
-├── images/              # 직접 제작한 SVG 일러스트
+├── images/              # 자연 풍경 이미지와 식물 일러스트
 ├── screenshots/         # 브라우저 화면
 └── tests/browser_check.py
 ```
