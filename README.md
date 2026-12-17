@@ -50,7 +50,7 @@ Chrome과 Python Playwright가 설치된 환경에서 `python tests/browser_chec
 
 이 폴더의 내용을 GitHub 저장소에 올린 후 저장소의 **Settings → Pages**에서 배포 브랜치와 폴더를 선택하세요. 배포가 끝나면 GitHub가 표시하는 주소를 아래 항목에 기록하세요.
 
-- 저장소 URL: 설정 전
+- 저장소 URL: https://github.com/kilju0809-art/haeboso-yoga
 - 배포 URL: 설정 전
 
 현재 공개 배포는 진행하지 않았습니다.
