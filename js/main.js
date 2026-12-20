@@ -1,7 +1,7 @@
-// 공개 사이트에는 이메일 대신 FormSubmit의 인증된 임의 문자열을 사용하세요.
+// Formspree 대시보드의 Integration에서 발급한 폼 ID를 입력하세요.
 const CONFIG = {
   githubUsername: 'kilju0809-art',
-  formSubmitId: ''
+  formspreeId: ''
 };
 
 // 화면에 영향을 주는 상태를 한곳에서 관리합니다.
@@ -246,7 +246,7 @@ contactForm.addEventListener('submit', async (event) => {
     return;
   }
   const [name, email, message] = fields.map((field) => field.value.trim());
-  if (!CONFIG.formSubmitId) {
+  if (!CONFIG.formspreeId) {
     setContactStatus('unconfigured', '문의 전송 설정을 준비하고 있습니다.');
     return;
   }
@@ -254,13 +254,12 @@ contactForm.addEventListener('submit', async (event) => {
   submit.disabled = true;
   setContactStatus('sending', '문의를 보내고 있어요…');
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.formSubmitId)}`, {
+    const response = await fetch(`https://formspree.io/f/${encodeURIComponent(CONFIG.formspreeId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ name, email, message, _subject: '[해보소 문의]' })
     });
-    const result = await response.json();
-    if (!response.ok || ![true, 'true'].includes(result.success)) throw new Error('Submission failed');
+    if (!response.ok) throw new Error('Submission failed');
     contactForm.reset();
     fields.forEach((field) => field.removeAttribute('aria-invalid'));
     setContactStatus('success', '문의가 접수되었습니다. 감사합니다.');

@@ -30,7 +30,7 @@ def main():
             page.on('pageerror', lambda error: errors.append(str(error)))
             def configure_test_form(route):
                 response = route.fetch()
-                script = response.text().replace("formSubmitId: ''", "formSubmitId: 'test-id'")
+                script = response.text().replace("formspreeId: ''", "formspreeId: 'test-id'")
                 route.fulfill(response=response, body=script)
             page.route('**/js/main.js', configure_test_form)
             # 초기 화면 점검 중 외부 API 호출을 피합니다.
@@ -55,14 +55,14 @@ def main():
             submissions = []
             def accept_contact(route):
                 submissions.append(route.request.post_data_json)
-                route.fulfill(status=200, content_type='application/json', body='{"success":"true"}')
-            page.route('https://formsubmit.co/ajax/**', accept_contact)
+                route.fulfill(status=200, content_type='application/json', body='{"ok":true}')
+            page.route('https://formspree.io/f/**', accept_contact)
             page.locator('#contact-form button').click()
             page.get_by_text('문의가 접수되었습니다. 감사합니다.').wait_for()
             assert submissions[0]['email'] == 'test@example.com'
-            page.unroute('https://formsubmit.co/ajax/**')
-            page.route('https://formsubmit.co/ajax/**', lambda route: route.fulfill(
-                status=500, content_type='application/json', body='{"success":"false"}'))
+            page.unroute('https://formspree.io/f/**')
+            page.route('https://formspree.io/f/**', lambda route: route.fulfill(
+                status=500, content_type='application/json', body='{"errors":[]}'))
             page.locator('#name').fill('테스트')
             page.locator('#email').fill('test@example.com')
             page.locator('#message').fill('재시도 점검')

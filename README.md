@@ -57,19 +57,19 @@ HTML에 인라인 `onclick`을 쓰지 않고 `addEventListener`로 연결해 구
 
 ## 내 정보 설정
 
-`js/main.js`의 `CONFIG.githubUsername`에 GitHub 아이디를 설정했습니다. 문의 전송을 활성화하려면 FormSubmit에서 이메일을 인증하고 제공받은 임의 문자열을 `CONFIG.formSubmitId`에 입력하세요. 공개 코드에는 이메일 주소를 넣지 마세요.
+`js/main.js`의 `CONFIG.githubUsername`에 GitHub 아이디를 설정했습니다. 문의 전송은 Formspree에서 발급한 폼 ID를 `CONFIG.formspreeId`에 입력하면 활성화됩니다. 공개 코드에는 수신 이메일 주소를 넣지 마세요.
 
 GitHub 아이디는 페이지에서도 입력할 수 있습니다. 성공한 아이디는 해당 브라우저에 저장됩니다. GitHub API는 공개 저장소 중 포크를 제외한 최근 항목을 최대 12개 조회합니다. 요청 중, 성공, 오류 및 빈 목록을 각각 표시합니다. 인증 없는 요청에는 GitHub의 호출 제한이 적용됩니다.
 
 프로젝트는 언어별 버튼으로 필터링할 수 있습니다. 첫 화면 제목은 타이핑 효과로 나타나며 동작 줄이기 설정에서는 즉시 표시됩니다.
 
-문의 폼은 이름, 이메일, 메시지를 검증하고 FormSubmit AJAX로 전달합니다. 인증된 ID가 설정되기 전에는 전송을 중단하고 안내합니다. 로컬에서는 파일을 직접 여는 대신 Live Server 또는 HTTP 서버로 실행하세요. 자세한 내용은 [FormSubmit 안내](https://formsubmit.co/documentation)를 참고하세요.
+문의 폼은 이름, 이메일, 메시지를 검증하고 Formspree에 전달합니다. 폼 ID가 설정되기 전에는 전송을 중단하고 안내합니다. [Formspree](https://formspree.io/)에 로그인해 새 폼을 만들고 수신 이메일을 설정·확인하세요. Integration에서 `https://formspree.io/f/` 뒤의 ID를 복사해 `CONFIG.formspreeId`에 입력합니다. 로컬에서는 Live Server 또는 HTTP 서버로 실행하세요. [Formspree 설정 안내](https://help.formspree.io/articles/building-your-form/building-an-html-form/)를 참고하세요.
 
 ## 동작 흐름
 
 - 테마 버튼 클릭 → 테마 상태 변경 → CSS 변수 적용 및 설정 저장
 - GitHub 조회 → 로딩 상태 → API 응답에 따라 카드, 오류 또는 빈 목록 표시
-- 폼 입력 및 제출 → 필드 검증 → FormSubmit 요청 → 성공 또는 오류 안내
+- 폼 입력 및 제출 → 필드 검증 → Formspree 요청 → 성공 또는 오류 안내
 - 언어 버튼 클릭 → 선택 언어 변경 → 프로젝트 목록 필터링
 - 스크롤 60px 이상에서 헤더 스타일 변경, 300px 이상에서 맨 위 버튼 표시
 - 요소가 20% 이상 보이면 등장 애니메이션 실행. 동작 줄이기 설정도 지원합니다.
