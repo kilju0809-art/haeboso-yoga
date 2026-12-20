@@ -1,7 +1,7 @@
 // Formspree 대시보드의 Integration에서 발급한 폼 ID를 입력하세요.
 const CONFIG = {
   githubUsername: 'kilju0809-art',
-  formspreeId: ''
+  formspreeId: 'mgayneao'
 };
 
 // 화면에 영향을 주는 상태를 한곳에서 관리합니다.

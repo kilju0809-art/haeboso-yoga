@@ -57,7 +57,7 @@ HTML에 인라인 `onclick`을 쓰지 않고 `addEventListener`로 연결해 구
 
 ## 내 정보 설정
 
-`js/main.js`의 `CONFIG.githubUsername`에 GitHub 아이디를 설정했습니다. 문의 전송은 Formspree에서 발급한 폼 ID를 `CONFIG.formspreeId`에 입력하면 활성화됩니다. 공개 코드에는 수신 이메일 주소를 넣지 마세요.
+`js/main.js`의 `CONFIG.githubUsername`에 GitHub 아이디를, `CONFIG.formspreeId`에 Formspree 폼 ID를 설정했습니다. 공개 코드에는 수신 이메일 주소를 넣지 마세요.
 
 GitHub 아이디는 페이지에서도 입력할 수 있습니다. 성공한 아이디는 해당 브라우저에 저장됩니다. GitHub API는 공개 저장소 중 포크를 제외한 최근 항목을 최대 12개 조회합니다. 요청 중, 성공, 오류 및 빈 목록을 각각 표시합니다. 인증 없는 요청에는 GitHub의 호출 제한이 적용됩니다.
 

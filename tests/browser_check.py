@@ -30,7 +30,7 @@ def main():
             page.on('pageerror', lambda error: errors.append(str(error)))
             def configure_test_form(route):
                 response = route.fetch()
-                script = response.text().replace("formspreeId: ''", "formspreeId: 'test-id'")
+                script = response.text().replace("formspreeId: 'mgayneao'", "formspreeId: 'test-id'")
                 route.fulfill(response=response, body=script)
             page.route('**/js/main.js', configure_test_form)
             # 초기 화면 점검 중 외부 API 호출을 피합니다.
