@@ -49,7 +49,13 @@ def main():
             page.locator('.theme-toggle').click()
             page.locator('#contact-form button').click()
             assert page.locator('#name').get_attribute('aria-invalid') == 'true'
+            page.locator('#name').fill('해보소123')
+            assert page.locator('#name').get_attribute('aria-invalid') == 'true'
+            assert '숫자와 특수문자' in page.locator('#name-error').inner_text()
+            page.locator('#name').fill('해보소!')
+            assert page.locator('#name').get_attribute('aria-invalid') == 'true'
             page.locator('#name').fill('테스트')
+            assert page.locator('#name').get_attribute('aria-invalid') == 'false'
             page.locator('#email').fill('test@example.com')
             page.locator('#message').fill('안녕하세요.')
             submissions = []

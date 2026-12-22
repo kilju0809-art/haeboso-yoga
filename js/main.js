@@ -226,15 +226,19 @@ const validateField = (field) => {
   const value = field.value.trim();
   let message = '';
   if (!value) message = '필수 항목을 입력해 주세요.';
+  else if (field.id === 'name' && (value.length < 2 || value.length > 50 || !/^[가-힣A-Za-z]+(?: +[가-힣A-Za-z]+)*$/.test(value))) {
+    message = '이름은 한글 또는 영어 2~50자로 입력해 주세요. 숫자와 특수문자는 사용할 수 없습니다.';
+  }
   else if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) message = '올바른 이메일 주소를 입력해 주세요.';
   $(`#${field.id}-error`).textContent = message;
   field.setAttribute('aria-invalid', String(Boolean(message)));
   return !message;
 };
-fields.forEach((field) => field.addEventListener('input', () => {
+fields.forEach((field) => field.addEventListener('input', (event) => {
   if (STATE.contact.status !== 'sending') setContactStatus('idle', '');
-  if (field.hasAttribute('aria-invalid')) validateField(field);
+  if (!event.isComposing && (field.hasAttribute('aria-invalid') || (field.id === 'name' && field.value.trim()))) validateField(field);
 }));
+$('#name').addEventListener('compositionend', (event) => validateField(event.currentTarget));
 contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (STATE.contact.status === 'sending') return;
