@@ -107,7 +107,7 @@ GitHub 아이디는 페이지에서도 입력할 수 있습니다. 성공한 아
 
 프로젝트는 언어별 버튼으로 필터링할 수 있습니다. 첫 화면 제목은 타이핑 효과로 나타나며 동작 줄이기 설정에서는 즉시 표시됩니다.
 
-03 프로젝트 영역의 ‘이 홈페이지 코드’에서 전체 저장소와 HTML, CSS, JavaScript, 이미지, 테스트, README를 바로 열 수 있습니다. GitHub API로 불러온 각 저장소 카드에도 코드 보기 링크를 표시합니다.
+03 프로젝트 영역의 ‘이 홈페이지 코드’에서 HTML, CSS, JavaScript 파일을 바로 열 수 있습니다. Python 코드 보기는 브라우저 점검 파일 `tests/browser_check.py`로 연결됩니다. 전체 저장소, 이미지, README 링크도 제공합니다. GitHub API로 불러온 각 저장소 카드에도 코드 보기 링크를 표시합니다.
 
 문의 폼은 이름, 이메일, 메시지를 검증하고 Formspree에 전달합니다. 폼 ID가 설정되기 전에는 전송을 중단하고 안내합니다. [Formspree](https://formspree.io/)에 로그인해 새 폼을 만들고 수신 이메일을 설정·확인하세요. Integration에서 `https://formspree.io/f/` 뒤의 ID를 복사해 `CONFIG.formspreeId`에 입력합니다. 로컬에서는 Live Server 또는 HTTP 서버로 실행하세요. [Formspree 설정 안내](https://help.formspree.io/articles/building-your-form/building-an-html-form/)를 참고하세요.
 
