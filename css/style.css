@@ -134,6 +134,10 @@ textarea { resize: vertical; }
 .repo-card { padding: 20px; }
 .repo-card a { color: var(--green); text-decoration: underline; overflow-wrap: anywhere; }
 .repo-card small { display: block; margin-top: 12px; color: var(--muted); }
+.source-card { margin-top: 20px; }
+.source-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.source-links a { display: inline-flex; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 700; }
+.source-links a:hover { background: var(--wash); }
 .contact { background: var(--wash); }
 .contact .section-label { margin-bottom: 20px; }
 .contact-form { display: grid; gap: 12px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }

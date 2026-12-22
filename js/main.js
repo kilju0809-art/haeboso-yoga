@@ -145,9 +145,10 @@ const renderRepositories = (items) => {
     return;
   }
   STATE.projects.status = 'success';
-  projectGrid.innerHTML = items.map(({ name, description, language, stargazers_count, owner }) => {
+  projectGrid.innerHTML = items.map(({ name, description, language, stargazers_count, owner, default_branch }) => {
     const url = `https://github.com/${encodeURIComponent(owner.login)}/${encodeURIComponent(name)}`;
-    return `<article class="repo-card"><h3><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)} ↗</a></h3><p>${escapeHtml(description || '설명이 없는 저장소입니다.')}</p><small>${escapeHtml(language || '언어 미지정')} · ★ ${Number(stargazers_count) || 0}</small></article>`;
+    const codeUrl = default_branch ? `${url}/tree/${encodeURIComponent(default_branch)}` : url;
+    return `<article class="repo-card"><h3><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)} ↗</a></h3><p>${escapeHtml(description || '설명이 없는 저장소입니다.')}</p><small>${escapeHtml(language || '언어 미지정')} · ★ ${Number(stargazers_count) || 0}</small><div class="source-links"><a href="${codeUrl}" target="_blank" rel="noopener noreferrer">코드 보기 ↗</a></div></article>`;
   }).join('');
 };
 const languageOf = (repository) => repository.language || '언어 미지정';

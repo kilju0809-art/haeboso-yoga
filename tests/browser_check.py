@@ -84,13 +84,15 @@ def main():
                 status=200, content_type='application/json', body=json.dumps(sample)))
             page.locator('#github-user').fill('test-user')
             page.locator('#github-form button').click()
-            page.locator('.repo-card').first.wait_for()
-            assert page.locator('.repo-card').count() == 2
+            page.locator('#project-grid .repo-card').first.wait_for()
+            assert page.locator('#project-grid .repo-card').count() == 2
+            assert page.locator('.source-card a').count() == 7
+            assert page.locator('#project-grid').get_by_role('link', name='코드 보기', exact=False).count() == 2
             page.get_by_role('button', name='HTML', exact=True).click()
-            assert page.locator('.repo-card').count() == 1
-            assert 'yoga-notes' in page.locator('.repo-card').inner_text()
+            assert page.locator('#project-grid .repo-card').count() == 1
+            assert 'yoga-notes' in page.locator('#project-grid .repo-card').inner_text()
             page.get_by_role('button', name='모든 언어').click()
-            assert page.locator('.repo-card').count() == 2
+            assert page.locator('#project-grid .repo-card').count() == 2
             page.unroute('https://api.github.com/**')
             page.route('https://api.github.com/**', lambda route: route.fulfill(status=403, body='{}'))
             page.locator('#github-form button').click()
