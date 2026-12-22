@@ -2,7 +2,7 @@
 
 ## 배포 URL
 
-[SUNBOSO 요가 홈페이지 바로가기](https://kilju0809-art.github.io/haeboso-yoga/)
+[SUNBOSO 요가 홈페이지 바로가기](https://kilju0809-art.github.io/sunboso-yoga/)
 
 요가를 좋아하는 해보소(SUNBOSO)를 소개하는 반응형 웹페이지입니다. 제공된 파스텔 요가 일러스트와 함께 일상 속 요가 이야기를 담았습니다. 순수 HTML, CSS, JavaScript로 만들었으며 실행에 외부 라이브러리가 필요하지 않습니다.
 
@@ -13,7 +13,7 @@
 ## 구성
 
 ```text
-haeboso-yoga/
+sunboso-yoga/
 ├── index.html
 ├── css/style.css
 ├── js/main.js
@@ -132,7 +132,7 @@ Chrome과 Python Playwright가 설치된 환경에서 `python tests/browser_chec
 
 ## GitHub Pages 배포
 
-- 저장소 URL: [haeboso-yoga](https://github.com/kilju0809-art/haeboso-yoga)
-- 배포 URL: [SUNBOSO 요가 홈페이지 바로가기](https://kilju0809-art.github.io/haeboso-yoga/)
+- 저장소 URL: [sunboso-yoga](https://github.com/kilju0809-art/sunboso-yoga)
+- 배포 URL: [SUNBOSO 요가 홈페이지 바로가기](https://kilju0809-art.github.io/sunboso-yoga/)
 
 GitHub Pages에서 `main` 브랜치의 루트 폴더를 공개 배포했습니다.
