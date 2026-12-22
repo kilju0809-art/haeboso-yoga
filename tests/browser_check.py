@@ -101,6 +101,7 @@ def main():
             mobile.goto(url, wait_until='networkidle')
             mobile.wait_for_function("document.querySelector('.typing-text').textContent === '해보소입니다.'")
             mobile.screenshot(path=str(SCREENSHOTS / 'mobile.png'), full_page=True, animations='disabled')
+            assert mobile.locator('.menu-toggle span').count() == 3
             mobile.locator('.menu-toggle').click()
             assert mobile.locator('#nav-links').is_visible()
             mobile.keyboard.press('Escape')

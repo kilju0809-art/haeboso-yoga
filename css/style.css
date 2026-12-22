@@ -56,9 +56,10 @@ p, h1, h2, h3, figure { margin: 0; }
 .theme-toggle, .menu-toggle { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); display: grid; place-items: center; }
 .theme-toggle { font-size: 24px; line-height: 1; }
 .menu-toggle { align-content: center; gap: 5px; }
-.menu-toggle span { width: 17px; height: 2px; background: currentColor; border-radius: 2px; transition: transform .2s; }
-.menu-toggle[aria-expanded='true'] span:first-child { transform: translateY(3.5px) rotate(45deg); }
-.menu-toggle[aria-expanded='true'] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+.menu-toggle span { width: 17px; height: 2px; background: currentColor; border-radius: 2px; transition: transform .2s, opacity .2s; }
+.menu-toggle[aria-expanded='true'] span:first-child { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded='true'] span:last-child { transform: translateY(-7px) rotate(-45deg); }
 .hero { padding: 46px 0 52px; overflow: hidden; }
 .hero-grid { display: grid; gap: 36px; align-items: center; }
 .eyebrow, .section-label, .hero-figure figcaption, .practice-card small, .about-note small, .footer-inner span { font-family: Georgia, 'Times New Roman', serif; font-size: 12px; font-weight: 600; letter-spacing: .15em; line-height: 1.4; }
