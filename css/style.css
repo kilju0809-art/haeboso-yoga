@@ -130,6 +130,9 @@ textarea { resize: vertical; }
 .filter-button[aria-pressed='true'] { background: #315842; border-color: #315842; color: #fffdf6; }
 .filter-button:hover { border-color: var(--accent); }
 .project-state { padding: 20px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); grid-column: 1 / -1; }
+.project-state.is-loading { display: flex; align-items: center; gap: 12px; }
+.project-state.is-loading::before { content: ''; width: 18px; height: 18px; flex: 0 0 18px; border: 2px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .retry-button { margin-top: 12px; }
 .repo-card { padding: 20px; }
 .repo-card a { color: var(--green); text-decoration: underline; overflow-wrap: anywhere; }

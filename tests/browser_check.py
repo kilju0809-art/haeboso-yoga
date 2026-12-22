@@ -56,7 +56,13 @@ def main():
             assert page.locator('#name').get_attribute('aria-invalid') == 'true'
             page.locator('#name').fill('테스트')
             assert page.locator('#name').get_attribute('aria-invalid') == 'false'
+            page.locator('#email').fill('wrong-address')
+            assert page.locator('#email').get_attribute('aria-invalid') == 'true'
+            assert '이메일' in page.locator('#email-error').inner_text()
             page.locator('#email').fill('test@example.com')
+            assert page.locator('#email').get_attribute('aria-invalid') == 'false'
+            page.locator('#message').fill(' ')
+            assert page.locator('#message').get_attribute('aria-invalid') == 'true'
             page.locator('#message').fill('안녕하세요.')
             submissions = []
             def accept_contact(route):
@@ -66,6 +72,7 @@ def main():
             page.locator('#contact-form button').click()
             page.get_by_text('문의가 접수되었습니다. 감사합니다.').wait_for()
             assert submissions[0]['email'] == 'test@example.com'
+            assert page.locator('#message-error').inner_text() == ''
             page.unroute('https://formspree.io/f/**')
             page.route('https://formspree.io/f/**', lambda route: route.fulfill(
                 status=500, content_type='application/json', body='{"errors":[]}'))
@@ -102,7 +109,23 @@ def main():
                 status=200, content_type='application/json', body='[]'))
             page.get_by_role('button', name='다시 시도').click()
             page.get_by_text('표시할 프로젝트가 없습니다.').wait_for()
+            page.evaluate('window.scrollTo(0, document.body.scrollHeight)')
+            page.wait_for_function("!document.querySelector('.back-to-top').hidden")
+            page.locator('.back-to-top').click()
+            page.wait_for_function('window.scrollY < 5')
             assert not errors, errors
+            system = browser.new_page(color_scheme='dark')
+            system.route('https://api.github.com/**', lambda route: route.fulfill(
+                status=200, content_type='application/json', body='[]'))
+            system.goto(url, wait_until='networkidle')
+            assert system.locator('html').get_attribute('data-theme') == 'dark'
+            system.emulate_media(color_scheme='light')
+            system.wait_for_function("document.documentElement.dataset.theme === 'light'")
+            system.locator('.theme-toggle').click()
+            system.emulate_media(color_scheme='dark')
+            system.emulate_media(color_scheme='light')
+            assert system.locator('html').get_attribute('data-theme') == 'dark'
+            system.close()
             mobile = browser.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light', is_mobile=True, has_touch=True)
             mobile.route('https://api.github.com/**', lambda route: route.fulfill(
                 status=200, content_type='application/json', body='[]'))

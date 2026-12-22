@@ -10,7 +10,7 @@ const STATE = {
   menuOpen: false,
   scrollY: 0,
   projects: { items: [], requestId: 0, language: 'all', status: 'idle' },
-  contact: { status: 'idle' }
+  contact: { status: 'idle', errors: {} }
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -32,8 +32,13 @@ const applyTheme = (theme) => {
   themeButton.setAttribute('aria-pressed', String(dark));
 };
 const savedTheme = readStorage('haeboso-theme');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 applyTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme :
-  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  (systemTheme.matches ? 'dark' : 'light'));
+systemTheme.addEventListener('change', (event) => {
+  const preference = readStorage('haeboso-theme');
+  if (preference !== 'dark' && preference !== 'light') applyTheme(event.matches ? 'dark' : 'light');
+});
 themeButton.addEventListener('click', () => {
   const theme = STATE.theme === 'dark' ? 'light' : 'dark';
   applyTheme(theme);
@@ -123,6 +128,7 @@ const showProjectState = (message, retry = false, phase = 'empty') => {
   projectGrid.replaceChildren();
   const state = document.createElement('div');
   state.className = 'project-state';
+  state.classList.toggle('is-loading', phase === 'loading');
   const description = document.createElement('p');
   description.textContent = message;
   state.append(description);
@@ -232,14 +238,18 @@ const validateField = (field) => {
   }
   else if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) message = '올바른 이메일 주소를 입력해 주세요.';
   $(`#${field.id}-error`).textContent = message;
+  STATE.contact.errors[field.id] = message;
   field.setAttribute('aria-invalid', String(Boolean(message)));
   return !message;
 };
-fields.forEach((field) => field.addEventListener('input', (event) => {
-  if (STATE.contact.status !== 'sending') setContactStatus('idle', '');
-  if (!event.isComposing && (field.hasAttribute('aria-invalid') || (field.id === 'name' && field.value.trim()))) validateField(field);
-}));
-$('#name').addEventListener('compositionend', (event) => validateField(event.currentTarget));
+fields.forEach((field) => {
+  field.addEventListener('input', (event) => {
+    if (STATE.contact.status !== 'sending') setContactStatus('idle', '');
+    if (!event.isComposing) validateField(field);
+  });
+  field.addEventListener('compositionend', () => validateField(field));
+  field.addEventListener('blur', () => validateField(field));
+});
 contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (STATE.contact.status === 'sending') return;
@@ -266,7 +276,11 @@ contactForm.addEventListener('submit', async (event) => {
     });
     if (!response.ok) throw new Error('Submission failed');
     contactForm.reset();
-    fields.forEach((field) => field.removeAttribute('aria-invalid'));
+    STATE.contact.errors = {};
+    fields.forEach((field) => {
+      field.removeAttribute('aria-invalid');
+      document.getElementById(`${field.id}-error`).textContent = '';
+    });
     setContactStatus('success', '문의가 접수되었습니다. 감사합니다.');
   } catch {
     setContactStatus('error', '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.');
